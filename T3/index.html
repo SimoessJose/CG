@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bodiam · As quatro chaves</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="game.css">
+  <script type="importmap">{"imports":{"three":"../build/three.module.js"}}</script>
+</head>
+<body>
+  <main id="webgl-output" aria-label="Castelo de Bodiam em 3D"></main>
+  <section id="intro" class="screen">
+    <div class="panel">
+      <h1>Bodiam</h1>
+      <p class="subtitle">As quatro chaves</p>
+      <p>Ao anoitecer, quatro guardiões despertam. Recupere suas chaves, encontre os pedestais com o mesmo símbolo e atravesse o portal do pátio.</p>
+      <dl><dt>WASD ou setas</dt><dd>Mover</dd><dt>Shift / Espaço</dt><dd>Correr / pular</dd>
+        <dt>Mouse</dt><dd>Esquerdo dispara · segure o direito para defender</dd>
+        <dt>H / Q</dt><dd>Alternar dia e noite / música</dd>
+        <dt>C / E</dt><dd>Inspecionar em órbita / interagir com a porta</dd>
+        <dt>G / K</dt><dd>Teste de invencibilidade / conceder chaves</dd></dl>
+      <div id="loading" role="status"><span id="load-label">Preparando o castelo…</span><progress id="progress" max="1" value="0"></progress></div>
+      <button id="start" disabled>Iniciar jogo</button>
+    </div>
+    <small>Castelo de Bodiam · East Sussex</small>
+  </section>
+  <div id="hud" hidden>
+    <div id="vitals"><label id="hp-label" for="health">Vida</label><progress id="health" max="100" value="100"></progress></div>
+    <div id="keys" aria-label="Inventário de chaves"><span id="slot-0"></span><span id="slot-1"></span><span id="slot-2"></span><span id="slot-3"></span></div>
+    <div id="crosshair"></div><div id="toast" role="status" hidden></div>
+    <div id="resume" hidden>Clique para retomar</div>
+  </div>
+  <section id="result" class="screen" hidden><div class="panel"><h1 id="result-title"></h1><p id="result-text"></p><button id="restart">Jogar novamente</button></div></section>
+  <script type="module" src="loading.js"></script>
+</body>
+</html>
