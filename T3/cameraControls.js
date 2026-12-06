@@ -1,7 +1,8 @@
+import { sceneCandidates } from './collisions.js';
 import * as THREE from 'three';
 import { OrbitControls } from '../build/jsm/controls/OrbitControls.js';
 import { PointerLockControls } from '../build/jsm/controls/PointerLockControls.js';
-import { collidableObjects, gameState, showNotification, toggleDebugKeys } from './gameState.js';
+import { gameState, showNotification, toggleDebugKeys } from './gameState.js';
 import { toggleDayNight } from './lighting.js';
 
 export class FPAAControls {
@@ -223,7 +224,8 @@ export class FPAAControls {
 
         const moveDir = moveVector.clone().normalize();
         this.raycaster.set(rayOrigin, moveDir);
-        const collisions = this.raycaster.intersectObjects(collidableObjects, false);
+        this.raycaster.far = moveVector.length() + this.playerRadius;
+        const collisions = this.raycaster.intersectObjects(sceneCandidates(this.raycaster), false);
 
         // Filtra para encontrar colisão com obstáculo vertical / parede (ignora rampas e declives caminháveis onde normal.y > 0.5)
         let wallHit = null;
@@ -251,7 +253,8 @@ export class FPAAControls {
           if (moveVector.lengthSq() > 0.0001) {
             const slideDir = moveVector.clone().normalize();
             this.raycaster.set(rayOrigin, slideDir);
-            const secondHits = this.raycaster.intersectObjects(collidableObjects, false);
+            this.raycaster.far = moveVector.length() + this.playerRadius;
+            const secondHits = this.raycaster.intersectObjects(sceneCandidates(this.raycaster), false);
 
             let secondWallHit = null;
             for (const hit2 of secondHits) {
@@ -283,7 +286,8 @@ export class FPAAControls {
       const downRayOrigin = this.camera.position.clone();
       this.raycaster.set(downRayOrigin, new THREE.Vector3(0, -1, 0));
 
-      const groundHits = this.raycaster.intersectObjects(collidableObjects, false);
+      this.raycaster.far = Infinity;
+      const groundHits = this.raycaster.intersectObjects(sceneCandidates(this.raycaster), false);
       let groundY = 0;
 
       if (groundHits.length > 0) {

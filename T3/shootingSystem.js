@@ -1,6 +1,7 @@
+import { sceneCandidates } from './collisions.js';
 import { sound } from './audio.js';
 import * as THREE from 'three';
-import { activeEnemies, collidableObjects, gameState } from './gameState.js';
+import { activeEnemies, gameState } from './gameState.js';
 import { createBoltMesh, setLoadedBoltVisible, triggerCrossbowRecoil, updateWeaponAnimation } from './weapon.js';
 
 export class ShootingSystem {
@@ -83,7 +84,7 @@ export class ShootingSystem {
       this.raycaster.far = stepLength + 0.3;
 
       // Usar a colisão mais próxima impede que o dardo atravesse uma parede fina.
-      const targets = [...collidableObjects];
+      const targets = [...sceneCandidates(this.raycaster)];
       if (!gameState.isDayMode) {
         for (const enemy of activeEnemies) {
           if (enemy.isAlive && !enemy.isDying) targets.push(enemy.collisionMesh);

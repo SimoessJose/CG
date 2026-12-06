@@ -11,6 +11,31 @@ function updateMeshMatrix(mesh) {
   mesh.updateMatrix();
 }
 
+const boxBatches = new Map();
+
+function renderRepeatedBoxes() {
+  for (const meshes of boxBatches.values()) {
+    if (meshes.length < 4) continue;
+    const first = meshes[0];
+    const batch = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
+    batch.castShadow = batch.receiveShadow = true;
+    first.parent.add(batch);
+    meshes.forEach((mesh, index) => {
+      mesh.updateMatrix();
+      batch.setMatrixAt(index, mesh.matrix);
+      // Os raios usam as peças individuais, com as mesmas matrizes da cena.
+      mesh.visible = false;
+      mesh.matrixAutoUpdate = false;
+      if (mesh.geometry !== first.geometry) {
+        mesh.geometry.dispose();
+        mesh.geometry = first.geometry;
+      }
+    });
+    batch.computeBoundingSphere();
+  }
+  boxBatches.clear();
+}
+
 export function addBox(size, position, material, name, group, addToCollision = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
   mesh.position.set(...position);
@@ -18,6 +43,9 @@ export function addBox(size, position, material, name, group, addToCollision = t
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
+  const key = [group.id, material.id, ...size].join(':');
+  if (!boxBatches.has(key)) boxBatches.set(key, []);
+  boxBatches.get(key).push(mesh);
   if (addToCollision) {
     collidableObjects.push(mesh);
   }
@@ -863,5 +891,6 @@ export function createCastle(scene) {
 
   tileArchitecture(castleGroup);
   tileArchitecture(scene.getObjectByName('EnvironmentAndBridge'));
+  renderRepeatedBoxes();
   return castleGroup;
 }

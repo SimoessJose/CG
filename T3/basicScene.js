@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { initCamera, initRenderer, onWindowResize } from '../libs/util/util.js';
+import { buildCollisionIndex } from './collisions.js';
 import { FPAAControls } from './cameraControls.js';
 import { createWeapon,createShield } from './weapon.js';
 import { ShootingSystem } from './shootingSystem.js';
@@ -7,7 +8,7 @@ import { doorPivots, gameState, showNotification, updateHealth, updateKeysHUD } 
 import { createCastle } from './castle.js';
 import { createPortalDais, updatePortalSystem } from './portal.js';
 import { initEnemies, updateEnemies } from './enemies.js';
-import { initLighting } from './lighting.js';
+import { initLighting, updateShadows } from './lighting.js';
 import { createEnvironment } from './environment.js';
 import { startAudio, toggleMusic, sound } from './audio.js';
 
@@ -27,7 +28,15 @@ controls.setWeapon(weapon);
 const shots=new ShootingSystem(scene,camera,weapon);
 const resume=document.getElementById('resume');
 scene.updateMatrixWorld(true);
+buildCollisionIndex();
 let guard=0;
+
+export async function prepareGraphics() {
+  updateEnvironment(0, camera);
+  await renderer.compileAsync(scene, camera);
+  // Primeiro envio das texturas e dos buffers acontece sob a tela de carregamento.
+  renderer.render(scene, camera);
+}
 
 document.getElementById('start').onclick=()=>{
   gameState.phase='playing'; startAudio();
@@ -80,6 +89,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.06,(now-previous)/1000);
   previous=now;
+  if (gameState.phase === 'playing' || gameState.phase === 'crossing') updateShadows(now);
   if(gameState.phase==='crossing'){
     camera.rotation.x=THREE.MathUtils.damp(camera.rotation.x,-Math.PI*.42,5,dt);
     updatePortalSystem(dt,camera.position);

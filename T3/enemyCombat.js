@@ -1,5 +1,6 @@
+import { sceneCandidates } from './collisions.js';
 import * as THREE from 'three';
-import { collidableObjects, damagePlayer, gameState } from './gameState.js';
+import { damagePlayer, gameState } from './gameState.js';
 import { sound } from './audio.js';
 
 const shots=[], ray=new THREE.Raycaster(), direction=new THREE.Vector3(), origin=new THREE.Vector3();
@@ -29,7 +30,7 @@ export function patrolAndAim(enemy,dt,player,scene){
   direction.divideScalar(range);
   ray.set(origin,direction); ray.far=range;
   enemy.cooldown=.24;
-  if(ray.intersectObjects(collidableObjects,false).length) return;
+  if(ray.intersectObjects(sceneCandidates(ray),false).length) return;
 
   const type=enemy.type;
   const mesh=new THREE.Mesh(shapes[type],glow[type]);
@@ -48,7 +49,7 @@ export function updateEnemyShots(dt,player,scene){
     const p=shot.mesh.position;
     ray.set(p,shot.dir); ray.far=distance;
     // Teste contínuo contra o volume do corpo, até a primeira parede.
-    const wall=ray.intersectObjects(collidableObjects,false)[0];
+    const wall=ray.intersectObjects(sceneCandidates(ray),false)[0];
     const travel=wall?wall.distance:distance;
     target.copy(p).addScaledVector(shot.dir,travel);
     const feet=origin.copy(player); feet.y-=1.55;

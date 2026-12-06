@@ -45,6 +45,7 @@ export function initLighting(scene) {
   mainLight = new THREE.DirectionalLight(DAY_CONFIG.mainColor, DAY_CONFIG.mainIntensity);
   mainLight.position.copy(DAY_CONFIG.mainPos);
   mainLight.castShadow = true;
+  mainLight.shadow.autoUpdate = false;
 
   // Configuração rigorosa de sombras (qualidade vs desempenho - PCFSoftShadowMap)
   mainLight.shadow.mapSize.width = 2048;
@@ -87,6 +88,7 @@ export function applyLightingMode(isDay) {
   }
 
   if (mainLight) {
+    mainLight.shadow.needsUpdate = true;
     mainLight.color.setHex(cfg.mainColor);
     mainLight.intensity = cfg.mainIntensity;
     mainLight.position.copy(cfg.mainPos);
@@ -121,5 +123,13 @@ export function toggleDayNight() {
     showNotification('☀️ Modo DIA ativado (10:00 - Luz solar | Fantasmas recolhidos)');
   } else {
     showNotification('🌙 Modo NOITE ativado (18:00 - Luz lunar | Monstros e Fantasmas visíveis!)');
+  }
+}
+
+let lastShadowUpdate = -Infinity;
+export function updateShadows(now) {
+  if (now - lastShadowUpdate >= 50) {
+    mainLight.shadow.needsUpdate = true;
+    lastShadowUpdate = now;
   }
 }

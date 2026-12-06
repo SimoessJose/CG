@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Water } from '../build/jsm/objects/Water.js';
 import Fire from '../libs/util/shaders/fire.js';
 import { materials, texture } from './materials.js';
-import { collidableObjects, gameState } from './gameState.js';
+import { activeEnemies, collidableObjects, droppedKeys, gameState, pedestals } from './gameState.js';
 
 const skyVertex = `
 varying vec3 direction;
@@ -50,7 +50,8 @@ function makeSky(night) {
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(870,40,20),material);
   sky.frustumCulled = false;
-  sky.renderOrder = -10;
+  // Desenhar o céu depois da arquitetura evita sombrear pixels já cobertos.
+  sky.renderOrder = 1;
   return sky;
 }
 
@@ -80,11 +81,14 @@ function plantTrees(scene) {
     const x=side<2?along:offset*(side===2?1:-1), z=side<2?offset*(side===0?1:-1):along;
     if(Math.abs(x)<10 && z>0) continue;
     const h=6+rand()*7, a=rand()*6;
+    const conifer = rand() < .48;
+    // Mantém a faixa junto ao caminho e rarefaz as fileiras ao fundo.
+    if (offset > 254 && Math.floor(i / 4) % 5 !== 0) continue;
     part(trunks,x,h*.27,z,h*.065,h*.54,h*.065,a);
-    if(rand()<.48){
+    if(conifer){
       for(let k=0;k<3;k++) part(pine,x,h*(.45+k*.19),z,h*(.34-k*.065),h*(.57-k*.08),h*(.34-k*.065),a+k);
     }else{
-      for(let k=0;k<3;k++) part(oak,x+Math.cos(a+k*2)*h*.17,h*(.65+k*.055),z+Math.sin(a+k*2)*h*.17,h*.32,h*.34,h*.31,a+k);
+      for(let k=0;k<2;k++) part(oak,x+Math.cos(a+k*2)*h*.17,h*(.65+k*.055),z+Math.sin(a+k*2)*h*.17,h*.32,h*.34,h*.31,a+k);
     }
   }
   function batch(geometry,material,parts) {
@@ -102,10 +106,21 @@ export function createEnvironment(scene) {
   const skies=[makeSky(false),makeSky(true)];
   scene.add(...skies);
   const water=new Water(new THREE.PlaneGeometry(410,410),{
-    textureWidth:384,textureHeight:384,waterNormals:texture('NormalMapping/waternormals.jpg',false),
+    textureWidth:256,textureHeight:256,waterNormals:texture('NormalMapping/waternormals.jpg',false),
     sunDirection:new THREE.Vector3(.6,.8,.5).normalize(),sunColor:0xffefce,
     waterColor:0x33554e,distortionScale:2.4
   });
+  // O shader continua ondulando a cada quadro. A textura refletida pode ser reutilizada.
+  let elapsed = 0;
+  let lastReflection = -Infinity;
+  let reflectedDay;
+  const renderReflection = water.onBeforeRender;
+  water.onBeforeRender = function (...args) {
+    if (elapsed - lastReflection < 1 / 15 && reflectedDay === gameState.isDayMode) return;
+    lastReflection = elapsed;
+    reflectedDay = gameState.isDayMode;
+    renderReflection.apply(this, args);
+  };
   water.rotation.x=-Math.PI/2;
   water.position.y=-1.8;
   scene.add(water);
@@ -135,7 +150,11 @@ export function createEnvironment(scene) {
     const light=new THREE.PointLight(0xffa44c,26,14,2);
     light.position.copy(flame.position);
     scene.add(shaft,cup,flame,light);
-    flames.push({flame,light,distance:0});
+    // As tochas ficam fixas. Só o tempo da chama e a intensidade variam.
+    flame.updateMatrixWorld();
+    flame.material.uniforms.invModelMatrix.value.copy(flame.matrixWorld).invert();
+    flame.material.uniforms.scale.value = flame.scale;
+    flames.push({flame,light});
   }
   for(const x of [-5.8,5.8]){
     const bracket=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,.72),materials.iron);
@@ -148,7 +167,13 @@ export function createEnvironment(scene) {
   for(const [x,z] of [[85,0],[-85,0],[0,-85]]) torch(x,18.24,z);
   for(const [x,z] of [[0,8.2],[8.2,0],[0,-8.2],[-8.2,0]]) torch(x*1.19,.72,z*1.19);
 
-  let elapsed=0;
+  const localLights = [];
+  const lightPosition = new THREE.Vector3();
+  function selectLight(light, camera) {
+    light.getWorldPosition(lightPosition);
+    light.userData.distanceSquared = lightPosition.distanceToSquared(camera.position);
+    localLights.push(light);
+  }
   return function update(dt,camera) {
     elapsed+=dt;
     skies.forEach((sky,i)=>{
@@ -158,16 +183,21 @@ export function createEnvironment(scene) {
     water.material.uniforms.time.value=elapsed*.65;
     water.material.uniforms.sunColor.value.setHex(gameState.isDayMode?0xffefce:0x707fa0);
     water.material.uniforms.sunDirection.value.set(gameState.isDayMode?.6:-.55,.8,gameState.isDayMode?.5:-.65).normalize();
-    for(const item of flames) item.distance=item.light.position.distanceToSquared(camera.position);
-    flames.sort((a,b)=>a.distance-b.distance);
-    flames.forEach(({flame,light},i)=>{
-      flame.updateMatrixWorld();
-      const u=flame.material.uniforms;
-      u.time.value=elapsed+flame.position.x;
-      u.invModelMatrix.value.copy(flame.matrixWorld).invert();
-      u.scale.value=flame.scale;
-      light.visible=i<5;
-      light.intensity=29+3*Math.sin(8*elapsed+flame.position.z);
-    });
+    // Um número fixo de luzes evita recompilar os materiais na troca de turno e na coleta.
+    localLights.length = 0;
+    for (const { flame, light } of flames) {
+      flame.material.uniforms.time.value = elapsed + flame.position.x;
+      light.intensity = 29 + 3 * Math.sin(8 * elapsed + flame.position.z);
+      selectLight(light, camera);
+    }
+    for (const enemy of activeEnemies) {
+      if (enemy.group.visible) selectLight(enemy.pointLight, camera);
+    }
+    for (const key of droppedKeys) selectLight(key.keyLight, camera);
+    for (const pedestal of pedestals) {
+      if (pedestal.keyLight) selectLight(pedestal.keyLight, camera);
+    }
+    localLights.sort((a, b) => a.userData.distanceSquared - b.userData.distanceSquared);
+    localLights.forEach((light, i) => { light.visible = i < 5; });
   };
 }
