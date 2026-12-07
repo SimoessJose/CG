@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CSG } from '../libs/other/CSGMesh.js';
 import { collidableObjects, doorPivots } from './gameState.js';
-import { materials, tileArchitecture } from './materials.js';
+import { materials, tileArchitecture } from './texturas/materials.js';
 
 // ---------------------------------------------------------------------------
 // Helpers Básicos de Geometria e Matrizes

@@ -19,11 +19,15 @@ Extraia a pasta `T3` no mesmo nível de `examples`, no repositório da disciplin
 | G | Alternar invencibilidade. A vida anterior reaparece ao sair do modo. |
 | K | Conceder ou recolher as chaves de teste que ainda não foram depositadas |
 
-## Implementação
+## Apresentação da terceira entrega
 
-- **Texturas.** Em `materials.js`, as pedras usam mapas de cor e de normais do conjunto Wall Stone 020. A projeção das coordenadas UV usa as dimensões da malha, inclusive nas superfícies produzidas por CSG. `seals.js` desenha as insígnias e o vórtice em texturas de canvas.
-- **Céu e água.** `environment.js` cria duas esferas. A direção de cada fragmento define o horizonte e a posição dos astros. O tempo desloca as camadas de ruído das nuvens e modula o brilho das estrelas. O fosso usa Water do Three.js com reflexão e mapa de normais animado.
-- **Tochas e árvores.** Cada tocha combina madeira, suporte metálico, fogo volumétrico do repositório e uma luz pontual. Tochas, inimigos e chaves compartilham cinco luzes locais ativas, escolhidas pela distância à câmera. O portal tem iluminação própria. Copas arredondadas, coníferas e troncos usam instâncias para reduzir o número de chamadas de desenho.
-- **Combate.** `enemyCombat.js` calcula as patrulhas, limita a velocidade de giro e testa a linha de visão. Os disparos dos fantasmas percorrem 11 unidades por segundo, os dos slimes 8 e os do jogador 80. Cada impacto custa dez pontos de vida, ou um com o escudo erguido.
-- **Áudio e carregamento.** `audio.js` sintetiza a trilha e os efeitos com Web Audio após o primeiro clique. `loading.js` usa o LoadingManager para aguardar a montagem da cena, as imagens e os modelos. Antes de liberar o botão, o jogo compila os materiais e renderiza o primeiro quadro.
-- **Recursos visuais.** Os modelos de fantasma e slime vêm do T2. A fotografia de abertura foi extraída da referência visual do enunciado T1 da disciplina. A arquitetura e a besta partem das malhas do grupo no T2.
+O enunciado distribui 33 dos 40 pontos pelas três frentes de apresentação. Cada pasta reúne o código usado pelo jogo e um roteiro com os requisitos novos, os pontos de integração e uma demonstração.
+
+| Frente | O que mostrar | Pontos |
+| --- | --- | ---: |
+| [Texturas](texturas/README.md) | Pedra e relevo, superfícies internas, armas, insígnias e portal | 13 |
+| [Shaders](shaders/README.md) | Céus animados, água do fosso e fogo das tochas | 8 |
+| [Novos assets, inimigos e gameplay](assets-gameplay/README.md) | Escudo, entorno, ataques, vida e desfechos | 12 |
+| [Sons, carregamento e entrega web](som-e-entrega/README.md) | Requisitos complementares às três frentes | 7 |
+
+A montagem das frentes começa em [basicScene.js](basicScene.js). A arquitetura, a câmera, a besta, os modelos dos inimigos e o portal vêm das entregas anteriores. Os roteiros indicam o que o T3 acrescenta a cada um.

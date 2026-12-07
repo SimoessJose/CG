@@ -1,5 +1,5 @@
 import { sceneCandidates } from './collisions.js';
-import { sound } from './audio.js';
+import { sound } from './som-e-entrega/audio.js';
 import * as THREE from 'three';
 import { activeEnemies, gameState } from './gameState.js';
 import { createBoltMesh, setLoadedBoltVisible, triggerCrossbowRecoil, updateWeaponAnimation } from './weapon.js';

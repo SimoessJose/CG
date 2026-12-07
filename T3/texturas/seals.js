@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sigils } from './materials.js';
 
+// O mesmo índice liga símbolo, cor da chave e material das duas faces do pedestal em portal.js.
 function inscribedDisk(color, symbol, portal){
   const canvas=document.createElement('canvas'); canvas.width=canvas.height=256;
   const c=canvas.getContext('2d');

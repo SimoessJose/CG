@@ -29,7 +29,7 @@ manager.onLoad = async () => {
 // O item da cena mantém a barreira aberta durante a importação dos módulos e a criação do cenário.
 manager.itemStart('cena');
 try{
-  ({ prepareGraphics } = await import('./basicScene.js'));
+  ({ prepareGraphics } = await import('../basicScene.js'));
 }catch(error){
   console.error(error);
   report(error.message);

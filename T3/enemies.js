@@ -1,9 +1,9 @@
-import { patrolAndAim, updateEnemyShots } from './enemyCombat.js';
-import { sound } from './audio.js';
+import { patrolAndAim, updateEnemyShots } from './assets-gameplay/enemyCombat.js';
+import { sound } from './som-e-entrega/audio.js';
 import * as THREE from 'three';
 import { GLTFLoader } from '../build/jsm/loaders/GLTFLoader.js';
 import { activeEnemies, pedestals, droppedKeys, gameState, showNotification, updateKeysHUD } from './gameState.js';
-import { sigils, keyMaterials } from './materials.js';
+import { sigils, keyMaterials } from './texturas/materials.js';
 
 let sceneRef = null;
 

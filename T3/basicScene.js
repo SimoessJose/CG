@@ -1,16 +1,19 @@
+import { updateHealth } from './assets-gameplay/playerHealth.js';
 import * as THREE from 'three';
 import { initCamera, initRenderer, onWindowResize } from '../libs/util/util.js';
 import { buildCollisionIndex } from './collisions.js';
 import { FPAAControls } from './cameraControls.js';
-import { createWeapon,createShield } from './weapon.js';
+import { createWeapon } from './weapon.js';
+import { createShield, animateShield } from './assets-gameplay/shield.js';
+import { createExterior } from './assets-gameplay/exterior.js';
 import { ShootingSystem } from './shootingSystem.js';
-import { doorPivots, gameState, showNotification, updateHealth, updateKeysHUD } from './gameState.js';
+import { doorPivots, gameState, showNotification, updateKeysHUD } from './gameState.js';
 import { createCastle } from './castle.js';
 import { createPortalDais, updatePortalSystem } from './portal.js';
 import { initEnemies, updateEnemies } from './enemies.js';
 import { initLighting, updateShadows } from './lighting.js';
-import { createEnvironment } from './environment.js';
-import { startAudio, toggleMusic, sound } from './audio.js';
+import { createEnvironment } from './shaders/environment.js';
+import { startAudio, toggleMusic, sound } from './som-e-entrega/audio.js';
 
 const scene=new THREE.Scene();
 const renderer=initRenderer();
@@ -21,6 +24,7 @@ initLighting(scene);
 createCastle(scene);
 createPortalDais(scene,new THREE.Vector3(0,.1,0));
 const updateEnvironment=createEnvironment(scene);
+createExterior(scene);
 initEnemies(scene);
 const controls=new FPAAControls(camera,renderer.domElement);
 const weapon=createWeapon(camera), shield=createShield(camera);
@@ -29,7 +33,6 @@ const shots=new ShootingSystem(scene,camera,weapon);
 const resume=document.getElementById('resume');
 scene.updateMatrixWorld(true);
 buildCollisionIndex();
-let guard=0;
 
 export async function prepareGraphics() {
   updateEnvironment(0, camera);
@@ -105,11 +108,7 @@ function frame(now){
     updateEnemies(dt,camera,camera.position);
     if(gameState.phase==='playing')updatePortalSystem(dt,camera.position);
   }
-  guard=THREE.MathUtils.damp(guard,gameState.shield?1:0,12,dt);
-  shield.visible=!controls.isOrbitActive&&guard>.005;
-  shield.position.set(-.23,-.81+.73*guard,-.61);
-  shield.rotation.set(-.14-.65*(1-guard),.24,-.10);
-  if(playing)weapon.position.y-=guard*.62;
+  animateShield(dt, gameState.shield, controls.isOrbitActive, playing, shield, weapon);
   updateEnvironment(dt,camera);
   renderer.render(scene,camera);
 }

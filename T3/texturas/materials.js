@@ -14,6 +14,7 @@ export function texture(file, color = true) {
 }
 
 const masonry = 'displacement/Wall_Stone_020_';
+// Frente de texturas. A cor define o desenho das pedras. O normalMap altera a resposta à luz em cada pixel.
 function stone(color) {
   return new THREE.MeshStandardMaterial({
     color, map: texture(masonry + 'basecolor.jpg'), normalMap: texture(masonry + 'normal.jpg', false),

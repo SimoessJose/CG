@@ -1,7 +1,8 @@
-import { sceneCandidates } from './collisions.js';
+import { damagePlayer } from './playerHealth.js';
+import { sceneCandidates } from '../collisions.js';
 import * as THREE from 'three';
-import { damagePlayer, gameState } from './gameState.js';
-import { sound } from './audio.js';
+import { gameState } from '../gameState.js';
+import { sound } from '../som-e-entrega/audio.js';
 
 const shots=[], ray=new THREE.Raycaster(), direction=new THREE.Vector3(), origin=new THREE.Vector3();
 const target=new THREE.Vector3(), closest=new THREE.Vector3();
@@ -23,6 +24,7 @@ export function patrolAndAim(enemy,dt,player,scene){
   direction.copy(player).sub(origin);
   const range=direction.length(), nearby=range<34;
   const yaw=nearby?Math.atan2(direction.x,direction.z):Math.atan2(rx*Math.cos(phase),2*rz*Math.cos(2*phase));
+  // O inimigo gira pelo menor arco. Alcance, alinhamento e linha de visão determinam o disparo.
   const diff=Math.atan2(Math.sin(yaw-enemy.model.rotation.y),Math.cos(yaw-enemy.model.rotation.y));
   enemy.model.rotation.y+=THREE.MathUtils.clamp(diff,-2.7*dt,2.7*dt);
   enemy.cooldown-=dt;

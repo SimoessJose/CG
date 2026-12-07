@@ -35,6 +35,7 @@ export function toggleMusic(){
   if(musicGain) musicGain.gain.setTargetAtTime(musicEnabled?.65:0,context.currentTime,.06);
   return musicEnabled;
 }
+// Cada evento escolhe duas frequências, uma duração e uma forma de onda. Q controla só a trilha.
 const cues={
   bolt:[400,64,.12,'triangle'], hurt:[125,44,.26,'sawtooth'], pickup:[660,1320,.36,'sine'],
   enemyHit:[205,82,.14,'square'], ghost:[440,240,.47,'sine'], slime:[175,55,.29,'triangle'],

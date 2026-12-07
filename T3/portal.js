@@ -1,8 +1,9 @@
-import { pedestalFaces, vortexMaterial } from './seals.js';
-import { sound } from './audio.js';
+import { finishGame } from './assets-gameplay/playerHealth.js';
+import { pedestalFaces, vortexMaterial } from './texturas/seals.js';
+import { sound } from './som-e-entrega/audio.js';
 import * as THREE from 'three';
-import { collidableObjects, hasKey, finishGame, gameState, pedestals, showNotification, updateKeysHUD } from './gameState.js';
-import { materials, keyMaterials, sigils } from './materials.js';
+import { collidableObjects, hasKey, gameState, pedestals, showNotification, updateKeysHUD } from './gameState.js';
+import { materials, keyMaterials, sigils } from './texturas/materials.js';
 
 let portalGroup = null;
 let hatchDoorLeft = null;
@@ -286,6 +287,7 @@ export function updatePortalSystem(delta, playerPos) {
     }
   }
 
+  // T3: entrar no portal aberto inicia o fechamento. A vitória aparece ao terminar a travessia.
   if (!sealing && gameState.portalProgress >= 1 && playerPos.distanceToSquared(portalCenterPos) < 3.9**2) {
     sealing = true;
     gameState.phase = 'crossing';
