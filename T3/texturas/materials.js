@@ -7,6 +7,8 @@ export function texture(file, color = true) {
     const map = loader.load('../assets/textures/' + file);
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
     map.anisotropy = 4;
+    // Imagens de cor usam sRGB. Nos mapas de normais, os canais representam componentes de uma
+    // direção e devem preservar seus valores.
     if (color) map.colorSpace = THREE.SRGBColorSpace;
     textures.set(file, map);
   }

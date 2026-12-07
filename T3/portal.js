@@ -263,6 +263,8 @@ export function updatePortalSystem(delta, playerPos) {
   // 2. Animação suave de abertura e rotação do portal
   if (gameState.portalOpen) {
     // Progresso da escotilha abrindo
+    // A abertura e o fechamento usam a mesma posição normalizada. Em 0 as metades se encontram e
+    // em 1 atingem o afastamento máximo.
     if (sealing || gameState.portalProgress < 1.0) {
       gameState.portalProgress = sealing
         ? Math.max(0, gameState.portalProgress - delta * 1.1)

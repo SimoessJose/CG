@@ -90,9 +90,13 @@ function updateDoors(dt){
 let previous=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
+  // Uma pausa na aba pode alongar o intervalo entre quadros. O limite evita um salto na física ao
+  // voltar.
   const dt=Math.min(.06,(now-previous)/1000);
   previous=now;
   if (gameState.phase === 'playing' || gameState.phase === 'crossing') updateShadows(now);
+  // Durante a travessia, a câmera acompanha o fechamento do portal e os controles do jogador
+  // ficam suspensos.
   if(gameState.phase==='crossing'){
     camera.rotation.x=THREE.MathUtils.damp(camera.rotation.x,-Math.PI*.42,5,dt);
     updatePortalSystem(dt,camera.position);

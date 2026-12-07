@@ -11,6 +11,8 @@ export function createShield(camera) {
   const board=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{
     depth:.03,bevelEnabled:true,bevelSize:.008,bevelThickness:.006,bevelSegments:2,steps:1
   }),[materials.woodPlanks,materials.iron]);
+  // A extrusão usa as coordenadas locais das tábuas. A escala e o deslocamento das UVs enquadram
+  // os veios na área visível do escudo.
   const uv=board.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*2+.5,uv.getY(i)*1.5+.5);
   shield.add(board);

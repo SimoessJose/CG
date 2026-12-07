@@ -10,6 +10,8 @@ function report(error){
 }
 manager.onError=report;
 manager.onProgress=(_,loaded,total)=>{
+  // O gerenciador conta itens carregados. O total pode crescer quando um modelo solicita outros
+  // recursos.
   bar.max=total; bar.value=loaded;
   if(!failed) label.textContent=`Carregando o castelo · ${loaded} de ${total}`;
 };

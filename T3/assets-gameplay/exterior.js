@@ -16,6 +16,8 @@ function groundStrip(scene, x, z, width, depth, height, material) {
 }
 // Frente de novos assets. Troncos e dois formatos de copa compartilham geometrias por instanciamento.
 function plantTrees(scene) {
+  // Uma semente fixa reproduz a distribuição das árvores a cada partida, inclusive a abertura que
+  // dá acesso ao caminho.
   let seed=411;
   function rand() { seed=(1664525*seed+1013904223)>>>0; return seed/4294967296; }
   const trunks=[], oak=[], pine=[];

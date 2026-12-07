@@ -11,6 +11,8 @@ function note(frequency,endFrequency,seconds,type,volume,destination) {
   gain.gain.setValueAtTime(.0001,now);
   gain.gain.exponentialRampToValueAtTime(volume,now+.014);
   gain.gain.exponentialRampToValueAtTime(.0001,now+seconds);
+  // O ganho de cada nota controla seu ataque e decaimento. O destino encaminha a nota à trilha ou
+  // diretamente à saída de efeitos.
   osc.connect(gain).connect(destination);
   osc.onended=()=>{osc.disconnect();gain.disconnect();};
   osc.start(now); osc.stop(now+seconds+.02);

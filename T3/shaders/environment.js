@@ -71,6 +71,8 @@ export function createEnvironment(scene) {
   let reflectedDay;
   const renderReflection = water.onBeforeRender;
   water.onBeforeRender = function (...args) {
+    // A troca entre sol e lua força uma nova reflexão, mesmo que a de antes da troca ainda esteja
+    // dentro do intervalo de atualização.
     if (elapsed - lastReflection < 1 / 15 && reflectedDay === gameState.isDayMode) return;
     lastReflection = elapsed;
     reflectedDay = gameState.isDayMode;
