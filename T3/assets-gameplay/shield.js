@@ -1,40 +1,97 @@
 import * as THREE from 'three';
 import { materials } from '../texturas/materials.js';
 
-// A câmera vê o verso de tábuas, com duas travessas e a alça de couro.
+// ============================================================================
+// 1. MODELAGEM PROCEDURAL DO ESCUDO
+// Como a câmera só vê a parte interna do escudo quando o jogador defende,
+// construímos o verso detalhado com tábuas, travessas de ferro e alça.
+// ============================================================================
 export function createShield(camera) {
-  const shield=new THREE.Group();
-  const profile=new THREE.Shape();
-  profile.moveTo(-.25,.29); profile.quadraticCurveTo(0,.35,.25,.29);
-  profile.lineTo(.23,-.04); profile.quadraticCurveTo(.18,-.24,0,-.34);
-  profile.quadraticCurveTo(-.18,-.24,-.23,-.04); profile.closePath();
-  const board=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{
-    depth:.03,bevelEnabled:true,bevelSize:.008,bevelThickness:.006,bevelSegments:2,steps:1
-  }),[materials.woodPlanks,materials.iron]);
-  const uv=board.geometry.attributes.uv;
-  for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*2+.5,uv.getY(i)*1.5+.5);
+  // Agrupador principal que conterá todas as peças do escudo
+  const shield = new THREE.Group();
+
+  // Desenha o contorno 2D assimétrico do escudo usando curvas quadráticas
+  const profile = new THREE.Shape();
+  profile.moveTo(-0.25, 0.29);
+  profile.quadraticCurveTo(0, 0.35, 0.25, 0.29);    // Topo levemente arqueado
+  profile.lineTo(0.23, -0.04);                       // Lateral direita reta
+  profile.quadraticCurveTo(0.18, -0.24, 0, -0.34);   // Curva inferior direita até a ponta
+  profile.quadraticCurveTo(-0.18, -0.24, -0.23, -0.04); // Curva inferior esquerda
+  profile.closePath();
+
+  // Extruda o perfil 2D para dar volume 3D com bordas chanfradas (bevel)
+  // O array de materiais aplica:
+  // - Índice 0 (materials.woodPlanks): faces frontal e traseira (tábuas de madeira)
+  // - Índice 1 (materials.iron): bordas laterais extrudadas (aro metálico)
+  const board = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(profile, {
+      depth: 0.03,
+      bevelEnabled: true,
+      bevelSize: 0.008,
+      bevelThickness: 0.006,
+      bevelSegments: 2,
+      steps: 1
+    }),
+    [materials.woodPlanks, materials.iron]
+  );
+
+  // Ajuste de mapeamento UV: reescala as coordenadas de textura para que os veios
+  // das tábuas de madeira fiquem proporcionais à largura e altura do escudo
+  const uv = board.geometry.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) * 2 + 0.5, uv.getY(i) * 1.5 + 0.5);
+  }
   shield.add(board);
-  for(const y of [-.10,.15]){
-    const bar=new THREE.Mesh(new THREE.BoxGeometry(.40,.033,.024),materials.iron);
-    bar.position.set(0,y,.051); shield.add(bar);
-    for(const x of [-.17,.17]){
-      const stud=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),materials.brass);
-      stud.position.set(x,y,.069); shield.add(stud);
+
+  // Adiciona duas travessas horizontais de ferro e quatro rebites de latão no verso
+  for (const y of [-0.10, 0.15]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.033, 0.024), materials.iron);
+    bar.position.set(0, y, 0.051);
+    shield.add(bar);
+
+    for (const x of [-0.17, 0.17]) {
+      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), materials.brass);
+      stud.position.set(x, y, 0.069);
+      shield.add(stud);
     }
   }
-  const strap=new THREE.Mesh(new THREE.TorusGeometry(.085,.015,8,20,Math.PI),materials.wood);
-  strap.rotation.y=Math.PI/2; strap.rotation.z=-Math.PI/2;
-  strap.position.set(0,.018,.06); shield.add(strap);
+
+  // Cria a alça central de empunhadura usando um meio-toro (arco de PI radianos)
+  const strap = new THREE.Mesh(
+    new THREE.TorusGeometry(0.085, 0.015, 8, 20, Math.PI),
+    materials.wood
+  );
+  strap.rotation.y = Math.PI / 2;
+  strap.rotation.z = -Math.PI / 2;
+  strap.position.set(0, 0.018, 0.06);
+  shield.add(strap);
+
+  // Anexa o escudo diretamente à câmera para que acompanhe a visão em 1ª pessoa (FPS)
   camera.add(shield);
   return shield;
 }
 
-// O valor interpolado anima a troca. A regra de dano consulta diretamente o botão.
+// ============================================================================
+// 2. ANIMAÇÃO DE TRANSIÇÃO (BESTA <-> ESCUDO)
+// Variável 'guard' armazena o estado contínuo da defesa entre 0 (abaixado) e 1 (erguido).
+// Nota: a redução de dano (10% -> 1%) consulta diretamente o clique do botão direito.
+// ============================================================================
 let guard = 0;
+
 export function animateShield(dt, raised, orbit, playing, shield, weapon) {
+  // Interpolação exponencial amortecida (frame-rate independent via dt):
+  // suaviza a transição tanto ao apertar quanto ao soltar o botão direito do mouse
   guard = THREE.MathUtils.damp(guard, raised ? 1 : 0, 12, dt);
-  shield.visible = !orbit && guard > .005;
-  shield.position.set(-.23, -.81 + .73 * guard, -.61);
-  shield.rotation.set(-.14 - .65 * (1 - guard), .24, -.10);
-  if (playing) weapon.position.y -= guard * .62;
+
+  // Oculta o escudo se estiver quase totalmente abaixado ou se a câmera Orbit (debug) estiver ativa
+  shield.visible = !orbit && guard > 0.005;
+
+  // Interpola posição (sobe no eixo Y para cobrir parte da altura da tela) e rotação
+  shield.position.set(-0.23, -0.81 + 0.73 * guard, -0.61);
+  shield.rotation.set(-0.14 - 0.65 * (1 - guard), 0.24, -0.10);
+
+  // Enquanto o escudo sobe, abaixa a besta proporcionalmente para simular a troca de armas
+  if (playing) {
+    weapon.position.y -= guard * 0.62;
+  }
 }
