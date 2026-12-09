@@ -25,12 +25,12 @@ export function createShield(camera) {
   // - Índice 1 (materials.iron): bordas laterais extrudadas (aro metálico)
   const board = new THREE.Mesh(
     new THREE.ExtrudeGeometry(profile, {
-      depth: 0.03,
-      bevelEnabled: true,
-      bevelSize: 0.008,
-      bevelThickness: 0.006,
-      bevelSegments: 2,
-      steps: 1
+      depth: 0.03,           // Profundidade da extrusão: espessura reta da tábua no eixo Z (3 cm)
+      bevelEnabled: true,    // Ativa o chanfro (borda arredondada/inclinada) nas quinas do escudo
+      bevelSize: 0.008,      // Largura do chanfro: o quanto a borda expande para fora no plano XY (8 mm)
+      bevelThickness: 0.006, // Profundidade do chanfro: o quanto a borda avança no eixo Z antes e depois do 'depth' (6 mm de cada lado)
+      bevelSegments: 2,      // Suavidade do chanfro: número de subdivisões/facetas usadas para arredondar a quina (2 gera um chanfro leve com poucos polígonos)
+      steps: 1               // Subdivisões ao longo da profundidade ('depth'): como a tábua é reta no eixo Z, 1 único segmento basta (economiza polígonos)
     }),
     [materials.woodPlanks, materials.iron]
   );
