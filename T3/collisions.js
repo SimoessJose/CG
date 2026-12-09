@@ -11,6 +11,8 @@ let indexedCount = -1;
 export function buildCollisionIndex() {
   cells.clear();
   doors.length = 0;
+  // Ao girar, uma porta pode ocupar outra célula. Por isso suas malhas entram em toda consulta ao
+  // índice.
   const moving = new Set();
   for (const pivot of doorPivots) pivot.traverse(mesh => moving.add(mesh));
 

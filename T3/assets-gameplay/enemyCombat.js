@@ -18,6 +18,8 @@ export function patrolAndAim(enemy,dt,player,scene){
   enemy.patrolTime+=dt*.44;
   const [rx,rz]=enemy.patrolRadius, phase=enemy.patrolTime;
   const p=enemy.group.position;
+  // A oscilação em Z completa dois ciclos para cada ciclo em X. Essa relação desenha a patrulha
+  // em forma de oito.
   p.x=enemy.basePosition.x+rx*Math.sin(phase);
   p.z=enemy.basePosition.z+rz*Math.sin(2*phase);
   origin.copy(p); origin.y+=.85;
@@ -54,6 +56,8 @@ export function updateEnemyShots(dt,player,scene){
     const wall=ray.intersectObjects(sceneCandidates(ray),false)[0];
     const travel=wall?wall.distance:distance;
     target.copy(p).addScaledVector(shot.dir,travel);
+    // O segmento dos pés à câmera representa o corpo. A distância ao raio dá a folga lateral e
+    // travel limita o teste ao trecho livre deste quadro.
     const feet=origin.copy(player); feet.y-=1.55;
     const gap=ray.ray.distanceSqToSegment(feet,player,closest);
     const hit=!gameState.isDayMode && gap<.58**2 && closest.distanceTo(p)<=travel+.001;

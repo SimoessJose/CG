@@ -43,6 +43,8 @@ export function addBox(size, position, material, name, group, addToCollision = t
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
+  // Cada lote reúne caixas de mesmo tamanho e material sob o mesmo grupo. As matrizes locais
+  // então servem para posicionar as instâncias.
   const key = [group.id, material.id, ...size].join(':');
   if (!boxBatches.has(key)) boxBatches.set(key, []);
   boxBatches.get(key).push(mesh);
